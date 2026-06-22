@@ -3,21 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TR Games Pro</title>
+<title>TR Games X</title>
 
 <style>
 body{
 margin:0;
 font-family:tahoma;
-background:linear-gradient(135deg,#0f172a,#1e293b);
+background:radial-gradient(circle at top,#1e3a8a,#0f172a 60%,#000);
 color:white;
 }
 
 header{
-padding:20px;
 text-align:center;
-background:#2563eb;
+padding:25px;
+background:linear-gradient(90deg,#7c3aed,#2563eb,#22c55e);
 box-shadow:0 0 20px #000;
+}
+
+h1{
+margin:0;
+font-size:40px;
+text-shadow:0 0 10px #000;
 }
 
 .container{
@@ -27,33 +33,41 @@ padding:20px;
 }
 
 .card{
-background:#111827;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+border:1px solid rgba(255,255,255,0.1);
 padding:15px;
-margin:10px 0;
-border-radius:12px;
-box-shadow:0 0 10px #000;
+margin:12px 0;
+border-radius:15px;
+box-shadow:0 0 15px #000;
 }
 
 input,button{
 padding:10px;
 margin:5px;
-border-radius:8px;
+border-radius:10px;
 border:none;
 font-size:15px;
 }
 
 button{
 cursor:pointer;
+transition:0.2s;
 }
 
-.blue{background:#2563eb;color:white;}
+button:hover{
+transform:scale(1.05);
+}
+
 .green{background:#22c55e;color:white;}
+.blue{background:#2563eb;color:white;}
 .red{background:#ef4444;color:white;}
 .purple{background:#a855f7;color:white;}
 
 table{
 width:100%;
 border-collapse:collapse;
+margin-top:10px;
 }
 
 td,th{
@@ -62,11 +76,8 @@ padding:10px;
 text-align:center;
 }
 
-canvas{
-background:black;
-display:block;
-margin:auto;
-border:2px solid #2563eb;
+.rank{
+font-weight:bold;
 }
 </style>
 </head>
@@ -74,15 +85,15 @@ border:2px solid #2563eb;
 <body>
 
 <header>
-<h1>🎮 TR Games Pro</h1>
-<p>Game Hub + Admin Panel</p>
+<h1>🔥 TR Games X</h1>
+<p>Ultimate Game Hub</p>
 </header>
 
 <div class="container">
 
-<!-- REGISTER -->
+<!-- USER -->
 <div class="card">
-<h2>👤 ثبت بازیکن</h2>
+<h2>👤 ساخت بازیکن</h2>
 <input id="username" placeholder="نام بازیکن">
 <button class="green" onclick="addUser()">ثبت</button>
 </div>
@@ -103,12 +114,18 @@ border:2px solid #2563eb;
 </table>
 </div>
 
-<!-- ADMIN LOGIN -->
+<!-- GAMES -->
+<div class="card">
+<h2>🎮 بازی‌ها</h2>
+<button class="blue" onclick="clickGame()">🎯 Click XP</button>
+<button class="purple" onclick="snakeGame()">🐍 Snake XP</button>
+</div>
+
+<!-- ADMIN -->
 <div class="card">
 <button class="blue" onclick="loginAdmin()">🔐 ورود ادمین</button>
 </div>
 
-<!-- ADMIN PANEL -->
 <div class="card" id="admin" style="display:none;">
 <h2>⚙️ پنل ادمین</h2>
 
@@ -116,21 +133,13 @@ border:2px solid #2563eb;
 <input id="txp" type="number" placeholder="XP">
 
 <button class="green" onclick="addXP()">افزودن XP</button>
-<button class="purple" onclick="setLevel()">تغییر Level</button>
-<button class="red" onclick="deleteUser()">حذف کاربر</button>
-</div>
+<button class="purple" onclick="setLevel()">تنظیم Level</button>
+<button class="red" onclick="deleteUser()">حذف</button>
 
-<!-- CLICKER GAME -->
-<div class="card">
-<h2>🎯 Clicker Game</h2>
-<p>برای گرفتن XP کلیک کن</p>
-<button class="green" onclick="clickGame()">+1 XP</button>
-</div>
+<br>
 
-<!-- SNAKE GAME -->
-<div class="card">
-<h2>🐍 Snake (ساده)</h2>
-<canvas id="game" width="300" height="300"></canvas>
+<input id="newAdmin" placeholder="رمز ادمین جدید">
+<button class="blue" onclick="addAdmin()">➕ ادمین جدید</button>
 </div>
 
 </div>
@@ -138,26 +147,29 @@ border:2px solid #2563eb;
 <script>
 
 let users = JSON.parse(localStorage.getItem("users")) || [];
+let admins = JSON.parse(localStorage.getItem("admins")) || ["TRADMIN"];
 
 function save(){
 localStorage.setItem("users",JSON.stringify(users));
+localStorage.setItem("admins",JSON.stringify(admins));
 render();
 }
 
 function rank(lv){
-if(lv>80) return "🌈 افسانه‌ای";
-if(lv>60) return "💎 الماس";
+if(lv>100) return "🌈 افسانه‌ای";
+if(lv>70) return "💎 الماس";
 if(lv>40) return "🟡 طلا";
 if(lv>20) return "⚪ نقره";
 return "🟤 برنز";
 }
 
 function addUser(){
-let name=document.getElementById("username").value;
+let name=username.value;
 if(!name) return;
 
 users.push({name:name,xp:0,level:1});
 save();
+username.value="";
 }
 
 function render(){
@@ -170,20 +182,21 @@ html+=`
 <td>${u.name}</td>
 <td>${u.xp}</td>
 <td>${u.level}</td>
-<td>${rank(u.level)}</td>
+<td class="rank">${rank(u.level)}</td>
 </tr>`;
 });
 
-document.getElementById("board").innerHTML=html;
+board.innerHTML=html;
 }
 
 function loginAdmin(){
-let pass=prompt("رمز ادمین:");
-if(pass==="TRADMIN"){
-document.getElementById("admin").style.display="block";
-alert("ورود موفق");
+let p=prompt("رمز ادمین:");
+
+if(admins.includes(p)){
+admin.style.display="block";
+alert("🔥 وارد شدی");
 }else{
-alert("اشتباه");
+alert("❌ اشتباه");
 }
 }
 
@@ -207,63 +220,32 @@ users=users.filter(x=>x.name!=tuser.value);
 save();
 }
 
+function addAdmin(){
+admins.push(newAdmin.value);
+save();
+alert("ادمین اضافه شد");
+newAdmin.value="";
+}
+
+/* GAME SYSTEM */
 function clickGame(){
 let name=prompt("نام بازیکن:");
 let u=users.find(x=>x.name==name);
 if(!u) return;
-u.xp+=1;
+u.xp+=5;
 u.level=Math.floor(u.xp/10)+1;
 save();
 }
 
-/* SIMPLE SNAKE */
-let c=document.getElementById("game");
-let ctx=c.getContext("2d");
-
-let snake=[{x:10,y:10}];
-let food={x:50,y:50};
-let dir="right";
-
-document.addEventListener("keydown",e=>{
-if(e.key=="ArrowUp") dir="up";
-if(e.key=="ArrowDown") dir="down";
-if(e.key=="ArrowLeft") dir="left";
-if(e.key=="ArrowRight") dir="right";
-});
-
-function draw(){
-ctx.fillStyle="black";
-ctx.fillRect(0,0,300,300);
-
-ctx.fillStyle="red";
-ctx.fillRect(food.x,food.y,10,10);
-
-ctx.fillStyle="lime";
-
-snake.forEach(s=>{
-ctx.fillRect(s.x,s.y,10,10);
-});
-
-let head={...snake[0]};
-
-if(dir=="right") head.x+=10;
-if(dir=="left") head.x-=10;
-if(dir=="up") head.y-=10;
-if(dir=="down") head.y+=10;
-
-snake.unshift(head);
-
-if(head.x==food.x && head.y==food.y){
-food={
-x:Math.floor(Math.random()*30)*10,
-y:Math.floor(Math.random()*30)*10
-};
-}else{
-snake.pop();
+function snakeGame(){
+let name=prompt("نام بازیکن:");
+let u=users.find(x=>x.name==name);
+if(!u) return;
+u.xp+=20;
+u.level=Math.floor(u.xp/10)+1;
+save();
+alert("🐍 +20 XP گرفتی!");
 }
-}
-
-setInterval(draw,150);
 
 render();
 
